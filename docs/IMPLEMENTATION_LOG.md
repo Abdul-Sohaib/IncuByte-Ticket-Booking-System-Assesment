@@ -91,3 +91,24 @@ This document explains in plain language why we built each part, what happened w
   - `bookings.service.ts` using `mongoose.startSession()` + `session.withTransaction(...)` and atomic `findOneAndUpdate` conditions (`availableSeats >= tickets` for booking, `status: 'CONFIRMED'` for cancelling).
   - Updated `events.service.ts` so deleting an event with confirmed bookings returns `409`.
   - **Result:** All 10 new booking tests passed (31 total) and `npm run build` succeeded with 0 errors.
+
+---
+
+## Task 5: Admin Seed Script & Frontend Auth Foundation
+
+- **Why we built this:**
+  1. We needed an easy script (`npm run seed`) to create the first Admin account and 3 sample upcoming events in MongoDB.
+  2. We needed a simple, clean React + Tailwind setup with Sign In, Register, and automatic token handling.
+- **What we tested first (Red):**
+  We wrote [auth.test.tsx](file:///D:/Incubyte-Assesment/frontend/src/tests/auth.test.tsx) to check:
+  1. The Sign In form shows validation errors for empty/bad input and shows server error messages.
+  2. The Register form submits name, email, and password correctly.
+  - **Result:** Failed as expected because `AuthContext`, `LoginPage`, and `RegisterPage` did not exist yet.
+- **What we built (Green):**
+  - `backend/src/scripts/seed.ts` (safe to run multiple times without creating duplicate admins or events).
+  - `frontend/src/services/api-client.ts` (attaches JWT token automatically and logs out on `401`).
+  - `AuthContext.tsx`, `Navbar.tsx`, `RouteGuards.tsx`, `LoginPage.tsx`, and `RegisterPage.tsx` with minimal, plain Tailwind styling.
+  - **Result:** Both frontend auth tests passed (`2 passed`).
+- **What we improved:**
+  During the first test run, `AuthContext` triggered an extra `/auth/me` call right after `register()` even though `register()` already returned the user. We updated the effect to skip `/auth/me` when `user` is already loaded.
+  - **Result after improvement:** The unhandled error disappeared and both tests passed cleanly with 0 errors.
