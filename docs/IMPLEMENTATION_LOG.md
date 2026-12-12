@@ -21,3 +21,27 @@ This document explains in plain language why we built each part, what happened w
 - **What we improved:**
   When we ran `npm run build`, TypeScript 7 failed because `"moduleResolution": "Node"` was removed in TypeScript 7. We removed that line from `tsconfig.json`.
   - **Result after improvement:** `npm run build` succeeded with 0 errors and all 2 tests passed.
+
+---
+
+## Task 2: User Registration, Login & JWT Protection
+
+- **Why we built this:**
+  Every user needs an account to view events and book tickets, and we need to protect routes so only logged-in users (and admins for admin actions) can access them.
+- **What we tested first (Red):**
+  We wrote [auth.test.ts](file:///D:/Incubyte-Assesment/backend/tests/integration/auth.test.ts) to check:
+  1. Registering a user hashes the password, saves role as `USER` (even if someone sends `role: "ADMIN"`), and never returns the password.
+  2. Duplicate emails (including uppercase/lowercase differences) are rejected with `409`.
+  3. Wrong email or wrong password on login both return the exact same `401` message so attackers cannot guess valid emails.
+  4. `GET /api/auth/me` works with a valid token and rejects missing or fake tokens.
+  - **Result:** Failed as expected because the `auth` module did not exist yet.
+- **What we built (Green):**
+  - `user.model.ts` (passwordHash hidden by default with `select: false`).
+  - `auth.schemas.ts` + `validate.ts` (checks input format before reaching the controller).
+  - `auth.repository.ts` + `auth.service.ts` (hashes passwords with `bcryptjs` and creates JWT tokens).
+  - `authenticate.ts` + `authorize.ts` (reusable checks for login token and user role).
+  - `auth.routes.ts` (adds rate limiting on register/login).
+  - **Result:** All 8 new auth tests and 2 health tests passed (`10 passed`), and `npm run build` succeeded.
+- **What we improved:**
+  During the test run, `express-rate-limit` printed a deprecation warning for using the default import. We switched to the named import `{ rateLimit }`.
+  - **Result after improvement:** The warning disappeared and all 10 tests continued to pass.

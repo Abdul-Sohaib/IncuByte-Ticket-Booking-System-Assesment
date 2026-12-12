@@ -3,6 +3,7 @@ import express from 'express';
 import helmet from 'helmet';
 import { getEnv } from './config/env';
 import { errorHandler, notFoundHandler } from './middleware/error-handler';
+import { authRouter } from './modules/auth/auth.routes';
 
 export function createApp() {
   const env = getEnv();
@@ -20,6 +21,8 @@ export function createApp() {
   app.get('/api/health', (_req, res) => {
     res.status(200).json({ status: 'ok' });
   });
+
+  app.use('/api/auth', authRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
