@@ -31,6 +31,11 @@ export const updateEventSchema = z
     message: 'At least one field must be provided to update',
   });
 
+export const paginationQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(12),
+});
+
 export const searchEventsSchema = z.object({
   name: z.string().trim().optional(),
   venue: z.string().trim().optional(),
@@ -39,6 +44,8 @@ export const searchEventsSchema = z.object({
   endDate: z.coerce.date().optional(),
   minPrice: z.coerce.number().min(0).optional(),
   maxPrice: z.coerce.number().min(0).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(12),
 });
 
 export const addSeatsSchema = z.object({

@@ -137,3 +137,25 @@ This document explains in plain language why we built each part, what happened w
 - **What we improved:**
   We changed `EventCard` to keep the input text as a string while typing and normalize it to a whole number `>= 1` on blur/submit.
   - **Result after improvement:** All 4 frontend tests passed (`4 passed`).
+
+---
+
+## Task 7: My Bookings, Admin Events, Routing & Pagination
+
+- **Why we built this:**
+  1. Users need a **My Bookings** page to see their booking history and cancel upcoming bookings.
+  2. Admins need an **Admin** page to create, edit, delete events, and add seats.
+  3. **Pagination (`page` & `limit`):** Loading every event or booking at once slows down the database and browser as data grows. Adding pagination (`skip` + `limit` in MongoDB and Previous/Next buttons in the UI) keeps queries small and fast.
+- **What we tested first (Red):**
+  We wrote [bookings-admin.test.tsx](file:///D:/Incubyte-Assesment/frontend/src/tests/bookings-admin.test.tsx) to check:
+  1. `MyBookingsPage` shows the **Cancel Booking** button only for confirmed upcoming bookings and calls `bookingsApi.cancel`.
+  2. `AdminEventsPage` lets an admin add seats to an event.
+  We also added a backend pagination test in `events.test.ts` (`?page=2&limit=1`).
+  - **Result:** Failed as expected before `MyBookingsPage` and `AdminEventsPage` existed.
+- **What we built (Green):**
+  - Backend: Added `page` & `limit` support (default 12 events / 10 bookings, max 50) to `events` and `bookings` endpoints, returning `{ events/bookings, pagination }`.
+  - Frontend: Created `MyBookingsPage.tsx`, `AdminEventsPage.tsx`, wired all routes in `App.tsx`, and added `Previous` / `Next` pagination controls to `EventsPage` and `MyBookingsPage`.
+  - **Result:** All 31 backend tests passed, and `tsc` built cleanly.
+- **What we improved:**
+  In `EventsPage`, after booking a filtered search result, `handlePageChange` re-ran `eventsApi.search` instead of `listUpcoming`, and we added a `data ?? []` guard so an empty/undefined response can never crash `.length`.
+  - **Result after improvement:** All 6 frontend tests passed (`6 passed`) and `tsc -b && vite build` succeeded.

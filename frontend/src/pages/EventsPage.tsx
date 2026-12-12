@@ -14,18 +14,22 @@ const emptyFilters: EventSearchParams = {
   maxPrice: '',
 };
 
+const PAGE_SIZE = 9;
+
 export function EventsPage() {
   const [events, setEvents] = useState<EventItem[]>([]);
   const [filters, setFilters] = useState<EventSearchParams>(emptyFilters);
+  const [page, setPage] = useState(1);
+  const [isSearching, setIsSearching] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
 
-  const loadEvents = useCallback(async () => {
+  const loadEvents = useCallback(async (targetPage = 1) => {
     setIsLoading(true);
     setError(null);
     try {
-      const data = await eventsApi.listUpcoming();
+      const data = await eventsApi.listUpcoming(targetPage, PAGE_SIZE);
       setEvents(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load events');
@@ -35,7 +39,7 @@ export function EventsPage() {
   }, []);
 
   useEffect(() => {
-    loadEvents();
+    loadEvents(1);
   }, [loadEvents]);
 
   async function handleSearch(e: FormEvent) {
@@ -43,8 +47,10 @@ export function EventsPage() {
     setIsLoading(true);
     setError(null);
     setFeedback(null);
+    setIsSearching(true);
+    setPage(1);
     try {
-      const data = await eventsApi.search(filters);
+      const data = await eventsApi.search(filters, 1, PAGE_SIZE);
       setEvents(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Search failed');
@@ -55,8 +61,26 @@ export function EventsPage() {
 
   async function handleClear() {
     setFilters(emptyFilters);
+    setIsSearching(false);
+    setPage(1);
     setFeedback(null);
-    await loadEvents();
+    await loadEvents(1);
+  }
+
+  async function handlePageChange(nextPage: number) {
+    setPage(nextPage);
+    setIsLoading(true);
+    setError(null);
+    try {
+      const data = isSearching
+        ? await eventsApi.search(filters, nextPage, PAGE_SIZE)
+        : await eventsApi.listUpcoming(nextPage, PAGE_SIZE);
+      setEvents(data ?? []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load page');
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   async function handleBook(eventId: string, tickets: number) {
@@ -67,7 +91,7 @@ export function EventsPage() {
       setFeedback(
         `Booked ${booking.tickets} ticket(s) for ₹${booking.totalPrice.toLocaleString('en-IN')}.`
       );
-      await loadEvents();
+      await handlePageChange(page);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Booking failed');
     }
@@ -224,11 +248,35 @@ export function EventsPage() {
           No upcoming events found.
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {events.map((event) => (
-            <EventCard key={event.id} event={event} onBook={handleBook} />
-          ))}
-        </div>
+        <>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {events.map((event) => (
+              <EventCard key={event.id} event={event} onBook={handleBook} />
+            ))}
+          </div>
+
+          {(page > 1 || events.length === PAGE_SIZE) && (
+            <div className="mt-6 flex items-center justify-between">
+              <button
+                type="button"
+                disabled={page === 1 || isLoading}
+                onClick={() => handlePageChange(Math.max(1, page - 1))}
+                className="rounded border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-50"
+              >
+                Previous
+              </button>
+              <span className="text-sm text-gray-600">Page {page}</span>
+              <button
+                type="button"
+                disabled={events.length < PAGE_SIZE || isLoading}
+                onClick={() => handlePageChange(page + 1)}
+                className="rounded border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-50"
+              >
+                Next
+              </button>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

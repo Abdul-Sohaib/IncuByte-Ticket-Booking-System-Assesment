@@ -83,7 +83,7 @@ describe('EventsPage', () => {
       },
     ]);
 
-    vi.mocked(eventsApi.search).mockResolvedValueOnce([
+    vi.mocked(eventsApi.search).mockResolvedValue([
       {
         id: 'e1',
         eventCode: 'CONC-1',
@@ -119,7 +119,11 @@ describe('EventsPage', () => {
     await user.click(screen.getByRole('button', { name: /search/i }));
 
     await waitFor(() => {
-      expect(eventsApi.search).toHaveBeenCalledWith(expect.objectContaining({ name: 'Acoustic' }));
+      expect(eventsApi.search).toHaveBeenCalledWith(
+        expect.objectContaining({ name: 'Acoustic' }),
+        1,
+        9
+      );
     });
 
     const qtyInput = screen.getByLabelText(/tickets for acoustic night/i);

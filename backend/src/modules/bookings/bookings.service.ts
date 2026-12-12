@@ -126,15 +126,24 @@ export const bookingsService = {
     }
   },
 
-  async getMyBookings(userId: string): Promise<BookingDto[]> {
-    const bookings = await bookingsRepository.findByUserId(userId);
-    return bookings.map((booking) => {
+  async getMyBookings(userId: string, page = 1, limit = 10) {
+    const { items, total } = await bookingsRepository.findByUserId(userId, page, limit);
+    const bookings = items.map((booking) => {
       const populated =
         booking.eventId && typeof booking.eventId === 'object' && 'name' in booking.eventId
           ? (booking.eventId as unknown as EventDocument)
           : undefined;
       return toBookingDto(booking, populated);
     });
+    return {
+      bookings,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.max(1, Math.ceil(total / limit)),
+      },
+    };
   },
 
   async cancelBooking(userId: string, bookingId: string, now = new Date()): Promise<BookingDto> {

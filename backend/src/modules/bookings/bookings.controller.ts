@@ -24,8 +24,10 @@ export const bookingsController = {
       if (!req.user) {
         return next(new UnauthorizedError('Authentication required'));
       }
-      const bookings = await bookingsService.getMyBookings(req.user.id);
-      res.status(200).json({ bookings });
+      const page = Math.max(1, Number.parseInt(String(req.query.page || '1'), 10) || 1);
+      const limit = Math.min(50, Math.max(1, Number.parseInt(String(req.query.limit || '10'), 10) || 10));
+      const result = await bookingsService.getMyBookings(req.user.id, page, limit);
+      res.status(200).json(result);
     } catch (err) {
       next(err);
     }

@@ -208,6 +208,15 @@ describe('Events API', () => {
       expect(res.body.events).toHaveLength(2);
       expect(res.body.events[0].eventCode).toBe('UP-1');
       expect(res.body.events[1].eventCode).toBe('UP-2');
+      expect(res.body.pagination).toMatchObject({ page: 1, total: 2 });
+
+      const page2 = await request(app)
+        .get('/api/events?page=2&limit=1')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(page2.status).toBe(200);
+      expect(page2.body.events).toHaveLength(1);
+      expect(page2.body.events[0].eventCode).toBe('UP-2');
+      expect(page2.body.pagination).toMatchObject({ page: 2, limit: 1, total: 2, totalPages: 2 });
     });
 
     it('filters upcoming events by name, venue, category, date range, and price range', async () => {

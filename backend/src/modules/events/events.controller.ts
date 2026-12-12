@@ -12,10 +12,13 @@ export const eventsController = {
     }
   },
 
-  async list(_req: Request, res: Response, next: NextFunction): Promise<void> {
+  async list(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const events = await eventsService.listUpcomingEvents();
-      res.status(200).json({ events });
+      const { page, limit } = (
+        req as Request & { validatedQuery: { page: number; limit: number } }
+      ).validatedQuery;
+      const result = await eventsService.listUpcomingEvents(page, limit);
+      res.status(200).json(result);
     } catch (err) {
       next(err);
     }
@@ -24,8 +27,8 @@ export const eventsController = {
   async search(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const query = (req as Request & { validatedQuery: SearchEventsInput }).validatedQuery;
-      const events = await eventsService.searchEvents(query);
-      res.status(200).json({ events });
+      const result = await eventsService.searchEvents(query);
+      res.status(200).json(result);
     } catch (err) {
       next(err);
     }

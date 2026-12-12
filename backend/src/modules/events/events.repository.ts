@@ -18,11 +18,20 @@ export const eventsRepository = {
     return Event.create(input);
   },
 
-  async findUpcoming(now: Date): Promise<EventDocument[]> {
-    return Event.find({ startsAt: { $gt: now } }).sort({ startsAt: 1 });
+  async findUpcoming(now: Date, page = 1, limit = 12): Promise<{ items: EventDocument[]; total: number }> {
+    const query = { startsAt: { $gt: now } };
+    const skip = (page - 1) * limit;
+    const [items, total] = await Promise.all([
+      Event.find(query).sort({ startsAt: 1 }).skip(skip).limit(limit),
+      Event.countDocuments(query),
+    ]);
+    return { items, total };
   },
 
-  async searchUpcoming(filters: SearchEventsInput, now: Date): Promise<EventDocument[]> {
+  async searchUpcoming(
+    filters: SearchEventsInput,
+    now: Date
+  ): Promise<{ items: EventDocument[]; total: number }> {
     const query: Record<string, unknown> = {};
 
     if (filters.name) {
@@ -50,7 +59,15 @@ export const eventsRepository = {
       query.ticketPrice = priceFilter;
     }
 
-    return Event.find(query).sort({ startsAt: 1 });
+    const page = filters.page ?? 1;
+    const limit = filters.limit ?? 12;
+    const skip = (page - 1) * limit;
+
+    const [items, total] = await Promise.all([
+      Event.find(query).sort({ startsAt: 1 }).skip(skip).limit(limit),
+      Event.countDocuments(query),
+    ]);
+    return { items, total };
   },
 
   async updateById(id: string, input: UpdateEventInput): Promise<EventDocument | null> {

@@ -54,12 +54,20 @@ export const eventsService = {
     return toEventDto(created);
   },
 
-  async listUpcomingEvents(now = new Date()): Promise<EventDto[]> {
-    const events = await eventsRepository.findUpcoming(now);
-    return events.map(toEventDto);
+  async listUpcomingEvents(page = 1, limit = 12, now = new Date()) {
+    const { items, total } = await eventsRepository.findUpcoming(now, page, limit);
+    return {
+      events: items.map(toEventDto),
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.max(1, Math.ceil(total / limit)),
+      },
+    };
   },
 
-  async searchEvents(filters: SearchEventsInput, now = new Date()): Promise<EventDto[]> {
+  async searchEvents(filters: SearchEventsInput, now = new Date()) {
     if (
       filters.minPrice !== undefined &&
       filters.maxPrice !== undefined &&
@@ -72,8 +80,18 @@ export const eventsService = {
       throw new BadRequestError('Start date cannot be after end date', 'INVALID_DATE_RANGE');
     }
 
-    const events = await eventsRepository.searchUpcoming(filters, now);
-    return events.map(toEventDto);
+    const page = filters.page ?? 1;
+    const limit = filters.limit ?? 12;
+    const { items, total } = await eventsRepository.searchUpcoming(filters, now);
+    return {
+      events: items.map(toEventDto),
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.max(1, Math.ceil(total / limit)),
+      },
+    };
   },
 
   async updateEvent(id: string, input: UpdateEventInput): Promise<EventDto> {

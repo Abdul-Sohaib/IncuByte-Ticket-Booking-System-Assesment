@@ -8,6 +8,7 @@ import { eventsController } from './events.controller';
 import {
   addSeatsSchema,
   createEventSchema,
+  paginationQuerySchema,
   searchEventsSchema,
   updateEventSchema,
 } from './events.schemas';
@@ -18,7 +19,7 @@ eventsRouter.use(authenticate);
 
 // Register /search before /:id so Express does not treat "search" as an event ID
 eventsRouter.get('/search', validateQuery(searchEventsSchema), eventsController.search);
-eventsRouter.get('/', eventsController.list);
+eventsRouter.get('/', validateQuery(paginationQuerySchema), eventsController.list);
 
 eventsRouter.post('/', authorize('ADMIN'), validateBody(createEventSchema), eventsController.create);
 eventsRouter.put('/:id', authorize('ADMIN'), validateBody(updateEventSchema), eventsController.update);

@@ -9,8 +9,10 @@ export const bookingsApi = {
     return data.booking;
   },
 
-  async myBookings(): Promise<BookingItem[]> {
-    const { data } = await apiClient.get<{ bookings: BookingItem[] }>('/bookings/me');
+  async myBookings(page = 1, limit = 10): Promise<BookingItem[]> {
+    const { data } = await apiClient.get<{ bookings: BookingItem[] }>('/bookings/me', {
+      params: { page, limit },
+    });
     return data.bookings;
   },
 

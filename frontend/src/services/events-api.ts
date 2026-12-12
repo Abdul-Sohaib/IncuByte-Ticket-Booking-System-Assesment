@@ -22,13 +22,15 @@ export interface EventFormPayload {
 }
 
 export const eventsApi = {
-  async listUpcoming(): Promise<EventItem[]> {
-    const { data } = await apiClient.get<{ events: EventItem[] }>('/events');
+  async listUpcoming(page = 1, limit = 9): Promise<EventItem[]> {
+    const { data } = await apiClient.get<{ events: EventItem[] }>('/events', {
+      params: { page, limit },
+    });
     return data.events;
   },
 
-  async search(params: EventSearchParams): Promise<EventItem[]> {
-    const cleanParams: Record<string, string> = {};
+  async search(params: EventSearchParams, page = 1, limit = 9): Promise<EventItem[]> {
+    const cleanParams: Record<string, string | number> = { page, limit };
     for (const [key, value] of Object.entries(params)) {
       if (value !== undefined && value !== '') {
         cleanParams[key] = value;
