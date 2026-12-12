@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { BadRequestError, ConflictError, NotFoundError } from '../../shared/errors/AppError';
+import { bookingsRepository } from '../bookings/bookings.repository';
 import type { EventDocument } from './event.model';
 import { eventsRepository } from './events.repository';
 import type { CreateEventInput, SearchEventsInput, UpdateEventInput } from './events.schemas';
@@ -109,6 +110,14 @@ export const eventsService = {
 
   async deleteEvent(id: string): Promise<void> {
     assertValidObjectId(id);
+
+    const hasConfirmed = await bookingsRepository.hasConfirmedBookingsForEvent(id);
+    if (hasConfirmed) {
+      throw new ConflictError(
+        'Cannot delete an event that has confirmed bookings',
+        'EVENT_HAS_BOOKINGS'
+      );
+    }
 
     const deleted = await eventsRepository.deleteById(id);
     if (!deleted) {

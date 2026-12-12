@@ -70,3 +70,24 @@ This document explains in plain language why we built each part, what happened w
 - **What we improved:**
   Mongoose printed a deprecation warning for `{ new: true }` in `findByIdAndUpdate`. We replaced it with `{ returnDocument: 'after' }`.
   - **Result after improvement:** The warning disappeared and all 21 tests passed cleanly.
+
+---
+
+## Task 4: Transactional Ticket Booking, My Bookings & Safe Cancellation
+
+- **Why we built this:**
+  Booking tickets and cancelling bookings must never leave seat counts wrong, even if two people click at the exact same millisecond or a network error happens halfway through.
+- **What we tested first (Red):**
+  We wrote [bookings.test.ts](file:///D:/Incubyte-Assesment/backend/tests/integration/bookings.test.ts) to check:
+  1. Booking reduces `availableSeats` and saves `unitPrice` and `totalPrice` at booking time (changing event price later does not change old bookings).
+  2. Invalid counts (`0`, `-2`, `1.5`, missing), past events, and over-booking are rejected without changing seats.
+  3. Two users trying to book the last 2 seats at the exact same time: only 1 succeeds and seats stop at `0`.
+  4. `GET /api/bookings/me` returns only the logged-in user's bookings.
+  5. Only the booking owner can cancel before the event starts, and clicking Cancel twice at the same time restores seats only once.
+  6. Admins cannot delete an event that has confirmed bookings.
+  - **Result:** Failed as expected because the `bookings` module did not exist yet.
+- **What we built (Green):**
+  - `booking.model.ts` + `bookings.schemas.ts` + `bookings.repository.ts`.
+  - `bookings.service.ts` using `mongoose.startSession()` + `session.withTransaction(...)` and atomic `findOneAndUpdate` conditions (`availableSeats >= tickets` for booking, `status: 'CONFIRMED'` for cancelling).
+  - Updated `events.service.ts` so deleting an event with confirmed bookings returns `409`.
+  - **Result:** All 10 new booking tests passed (31 total) and `npm run build` succeeded with 0 errors.

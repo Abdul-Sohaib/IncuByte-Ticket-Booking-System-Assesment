@@ -11,3 +11,5 @@ Simple record of all automated tests we ran, what they check, and their results.
 | 5 | Auth module (Green + Refactor) | `backend/tests/integration/auth.test.ts` | `npm test` | **8 passed** (10 total) | Register, password hashing, role safety, duplicate email, login, JWT check |
 | 6 | Events module (Red) | `backend/tests/integration/events.test.ts` | `npm test` | Failed (expected) | Confirmed tests fail before events files exist |
 | 7 | Events module (Green + Refactor) | `backend/tests/integration/events.test.ts` | `npm test` | **11 passed** (21 total) | Admin CRUD, unique event codes, upcoming filter, search filters, add seats |
+| 8 | Bookings & Cancellation (Red) | `backend/tests/integration/bookings.test.ts` | `npm test` | Failed (expected) | Confirmed tests fail before bookings files exist |
+| 9 | Bookings & Cancellation (Green) | `backend/tests/integration/bookings.test.ts` | `npm test` | **10 passed** (31 total) | Atomic booking, price snapshot, concurrency race, my bookings, safe cancel, delete guard |
