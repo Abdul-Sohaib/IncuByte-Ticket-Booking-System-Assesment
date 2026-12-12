@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { formatInr } from '../components/EventCard';
 import { eventsApi, type EventFormPayload } from '../services/events-api';
 import type { EventItem } from '../types/api';
+import { formatInr } from '../utils/format';
 
 const initialForm = {
   eventCode: '',
@@ -37,8 +37,22 @@ export function AdminEventsPage() {
   }, []);
 
   useEffect(() => {
-    loadEvents();
-  }, [loadEvents]);
+    let cancelled = false;
+    eventsApi
+      .listUpcoming(1, 50)
+      .then((data) => {
+        if (!cancelled) setEvents(data);
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err instanceof Error ? err.message : 'Failed to load events');
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   function startEdit(event: EventItem) {
     setEditingId(event.id);

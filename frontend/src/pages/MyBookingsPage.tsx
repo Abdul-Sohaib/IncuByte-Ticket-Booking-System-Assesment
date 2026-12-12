@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import { formatInr } from '../components/EventCard';
 import { bookingsApi } from '../services/bookings-api';
 import type { BookingItem } from '../types/api';
+import { formatInr } from '../utils/format';
 
 const PAGE_SIZE = 10;
 
 export function MyBookingsPage() {
   const [bookings, setBookings] = useState<BookingItem[]>([]);
   const [page, setPage] = useState(1);
+  const [now] = useState(() => Date.now());
   const [isLoading, setIsLoading] = useState(true);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -27,8 +28,22 @@ export function MyBookingsPage() {
   }, [page]);
 
   useEffect(() => {
-    loadBookings(page);
-  }, [loadBookings, page]);
+    let cancelled = false;
+    bookingsApi
+      .myBookings(page, PAGE_SIZE)
+      .then((data) => {
+        if (!cancelled) setBookings(data);
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err instanceof Error ? err.message : 'Failed to load bookings');
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [page]);
 
   async function handleCancel(bookingId: string) {
     if (!window.confirm('Are you sure you want to cancel this booking?')) {
@@ -82,7 +97,7 @@ export function MyBookingsPage() {
           {bookings.map((booking) => {
             const eventStartsAt = booking.event ? new Date(booking.event.startsAt).getTime() : 0;
             const canCancel =
-              booking.status === 'CONFIRMED' && (!booking.event || eventStartsAt > Date.now());
+              booking.status === 'CONFIRMED' && (!booking.event || eventStartsAt > now);
 
             return (
               <div

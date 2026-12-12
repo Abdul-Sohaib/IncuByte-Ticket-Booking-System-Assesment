@@ -39,8 +39,22 @@ export function EventsPage() {
   }, []);
 
   useEffect(() => {
-    loadEvents(1);
-  }, [loadEvents]);
+    let cancelled = false;
+    eventsApi
+      .listUpcoming(1, PAGE_SIZE)
+      .then((data) => {
+        if (!cancelled) setEvents(data ?? []);
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err instanceof Error ? err.message : 'Failed to load events');
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   async function handleSearch(e: FormEvent) {
     e.preventDefault();

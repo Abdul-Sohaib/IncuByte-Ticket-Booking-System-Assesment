@@ -159,3 +159,18 @@ This document explains in plain language why we built each part, what happened w
 - **What we improved:**
   In `EventsPage`, after booking a filtered search result, `handlePageChange` re-ran `eventsApi.search` instead of `listUpcoming`, and we added a `data ?? []` guard so an empty/undefined response can never crash `.length`.
   - **Result after improvement:** All 6 frontend tests passed (`6 passed`) and `tsc -b && vite build` succeeded.
+
+---
+
+## Task 8: CI Pipeline, Lint Cleanup, README & Prompts Export
+
+- **Why we built this:**
+  To make sure the project builds, lints, and passes all tests automatically on GitHub Actions, and to provide clear setup instructions, test results, and AI transparency (`My AI Usage` + `prompts/`).
+- **What we tested first:**
+  Ran `npm run lint` in `frontend/` and found 8 ESLint errors from React 19's strict hook rules (`set-state-in-effect`, `react-hooks/purity` for `Date.now()` in render, and `react-refresh/only-export-components`).
+- **What we improved:**
+  - Moved `formatInr` to `src/utils/format.ts` and `useAuth` to `src/context/auth-context.ts`.
+  - Replaced `Date.now()` during render with `useState(() => Date.now())` in `EventCard` and `MyBookingsPage`.
+  - Moved initial data fetching directly into async `useEffect` callbacks with cleanup flags.
+- **Result after improvement:**
+  `npm run lint` passed with **0 errors**, all **6 frontend tests** passed, `vite build` succeeded, and all **31 backend tests** + `tsc` build passed.

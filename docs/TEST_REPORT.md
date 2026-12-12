@@ -20,3 +20,5 @@ Simple record of all automated tests we ran, what they check, and their results.
 | 14 | Backend Pagination & Full Suite | `backend/tests/integration/*.test.ts` | `npm test` (in `backend/`) | **31 passed** | All auth, events (including `?page=2&limit=1`), bookings, and health tests |
 | 15 | Frontend My Bookings & Admin UI (Red) | `frontend/src/tests/bookings-admin.test.tsx` | `npm test` (in `frontend/`) | Failed (expected) | Confirmed test fails before MyBookingsPage & AdminEventsPage exist |
 | 16 | Frontend Full Suite & Production Build | `frontend/src/tests/*.test.tsx` | `npm test && npm run build` | **6 passed** + build ok | Auth, Events, Search, Booking, My Bookings, Cancel, Admin, Pagination |
+| 17 | Frontend ESLint (Initial) | `frontend/src/**/*` | `npm run lint` | 8 errors | React 19 hook purity, setState-in-effect, and Fast Refresh export rules |
+| 18 | Frontend ESLint + Tests + Build (Final) | `frontend/src/**/*` | `npm run lint && npm test && npm run build` | **0 errors, 6 passed, build ok** | Verified clean lint, tests, and production bundle for CI |

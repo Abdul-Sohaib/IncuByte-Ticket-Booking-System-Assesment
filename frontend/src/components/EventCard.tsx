@@ -1,20 +1,18 @@
 import { useState } from 'react';
 import type { EventItem } from '../types/api';
+import { formatInr } from '../utils/format';
 
 interface EventCardProps {
   event: EventItem;
   onBook: (eventId: string, tickets: number) => Promise<void>;
 }
 
-export function formatInr(amount: number): string {
-  return `₹${amount.toLocaleString('en-IN')}`;
-}
-
 export function EventCard({ event, onBook }: EventCardProps) {
   const [ticketsInput, setTicketsInput] = useState('1');
   const [isBooking, setIsBooking] = useState(false);
+  const [now] = useState(() => Date.now());
 
-  const hasStarted = new Date(event.startsAt).getTime() <= Date.now();
+  const hasStarted = new Date(event.startsAt).getTime() <= now;
   const isSoldOut = event.availableSeats <= 0;
   const isDisabled = isSoldOut || hasStarted || isBooking;
   const parsedTickets = Number.parseInt(ticketsInput, 10);
