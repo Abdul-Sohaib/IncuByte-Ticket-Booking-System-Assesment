@@ -45,3 +45,28 @@ This document explains in plain language why we built each part, what happened w
 - **What we improved:**
   During the test run, `express-rate-limit` printed a deprecation warning for using the default import. We switched to the named import `{ rateLimit }`.
   - **Result after improvement:** The warning disappeared and all 10 tests continued to pass.
+
+---
+
+## Task 3: Event Management (Create, List, Search, Update, Delete, Add Seats)
+
+- **Why we built this:**
+  Logged-in users need to browse and search upcoming events, while only Admin users should be able to create, edit, delete events, or add more seats.
+- **What we tested first (Red):**
+  We wrote [events.test.ts](file:///D:/Incubyte-Assesment/backend/tests/integration/events.test.ts) to check:
+  1. Only admins can create, update, delete, or add seats (`403` for regular users).
+  2. Event codes are unique (even if typed in lowercase vs uppercase).
+  3. Past events are hidden from `GET /api/events`.
+  4. Search filters (name, venue, category, date range, price range) work together and reject invalid ranges.
+  5. Adding seats only accepts whole numbers `>= 1`.
+  - **Result:** Failed as expected because the `events` module did not exist yet.
+- **What we built (Green):**
+  - `event.model.ts` with unique uppercase `eventCode` and `startsAt` index.
+  - `events.schemas.ts` for input validation.
+  - `events.repository.ts` with safe regex escaping for search queries.
+  - `events.service.ts` for business rules (unique code check, valid ranges, future start date on create).
+  - `events.routes.ts` with `/search` placed before `/:id` so Express does not confuse `"search"` with an event ID.
+  - **Result:** All 11 new event tests passed (21 total) and `npm run build` succeeded.
+- **What we improved:**
+  Mongoose printed a deprecation warning for `{ new: true }` in `findByIdAndUpdate`. We replaced it with `{ returnDocument: 'after' }`.
+  - **Result after improvement:** The warning disappeared and all 21 tests passed cleanly.

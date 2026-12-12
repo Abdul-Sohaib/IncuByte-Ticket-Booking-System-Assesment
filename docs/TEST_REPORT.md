@@ -9,3 +9,5 @@ Simple record of all automated tests we ran, what they check, and their results.
 | 3 | Backend TypeScript build | `backend/tsconfig.json` | `npm run build` | **Passed (0 errors)** | Confirmed all backend TypeScript files compile cleanly |
 | 4 | Auth module (Red) | `backend/tests/integration/auth.test.ts` | `npm test` | Failed (expected) | Confirmed tests fail before auth files exist |
 | 5 | Auth module (Green + Refactor) | `backend/tests/integration/auth.test.ts` | `npm test` | **8 passed** (10 total) | Register, password hashing, role safety, duplicate email, login, JWT check |
+| 6 | Events module (Red) | `backend/tests/integration/events.test.ts` | `npm test` | Failed (expected) | Confirmed tests fail before events files exist |
+| 7 | Events module (Green + Refactor) | `backend/tests/integration/events.test.ts` | `npm test` | **11 passed** (21 total) | Admin CRUD, unique event codes, upcoming filter, search filters, add seats |
