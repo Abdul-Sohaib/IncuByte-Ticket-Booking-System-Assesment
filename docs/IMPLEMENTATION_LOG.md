@@ -112,3 +112,28 @@ This document explains in plain language why we built each part, what happened w
 - **What we improved:**
   During the first test run, `AuthContext` triggered an extra `/auth/me` call right after `register()` even though `register()` already returned the user. We updated the effect to skip `/auth/me` when `user` is already loaded.
   - **Result after improvement:** The unhandled error disappeared and both tests passed cleanly with 0 errors.
+
+---
+
+## Task 6: Events Dashboard, Search/Filters & Simple Booking UI
+
+- **Why we built this:**
+  Users need a simple, responsive page to view upcoming events in Indian Rupees (`₹`), filter them by name, venue, category, date, or price, and book tickets.
+- **Design Discussion — Using a `Map` for Seat Availability & Booking:**
+  - **Idea proposed:** Store seat counts in a `Map<eventId, seats>` in memory for fast booking/cancellation lookups.
+  - **Why we did NOT use an in-memory `Map` on the backend:**
+    1. If the server restarts or crashes, an in-memory `Map` loses all data (and the assessment explicitly requires a persistent database).
+    2. If two server instances run at once, each has its own separate `Map`, which can cause overselling.
+    3. MongoDB already indexes `_id` for fast lookups and provides database transactions to keep seat counts safe.
+  - **Where `Map`/key-value lookup IS safe:** Inside the React UI for short-lived view state (e.g., mapping an event ID to its UI state), while MongoDB remains the single source of truth.
+- **What we tested first (Red):**
+  We wrote [events.test.tsx](file:///D:/Incubyte-Assesment/frontend/src/tests/events.test.tsx) to check:
+  1. Events display in `₹` and sold-out events have their `Book` button disabled.
+  2. Search filters call `eventsApi.search` and booking calls `bookingsApi.book`.
+  - **Result:** Failed as expected because `bookings-api`, `events-api`, `EventCard`, and `EventsPage` did not exist yet.
+- **What we built (Green):**
+  - `events-api.ts`, `bookings-api.ts`, `EventCard.tsx`, and `EventsPage.tsx`.
+  - **First test run result:** `1 failed` — when a user cleared the ticket quantity box to type `2`, our input handler immediately snapped empty text back to `1`, turning `2` into `12`!
+- **What we improved:**
+  We changed `EventCard` to keep the input text as a string while typing and normalize it to a whole number `>= 1` on blur/submit.
+  - **Result after improvement:** All 4 frontend tests passed (`4 passed`).

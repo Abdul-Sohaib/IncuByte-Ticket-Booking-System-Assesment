@@ -15,3 +15,5 @@ Simple record of all automated tests we ran, what they check, and their results.
 | 9 | Bookings & Cancellation (Green) | `backend/tests/integration/bookings.test.ts` | `npm test` | **10 passed** (31 total) | Atomic booking, price snapshot, concurrency race, my bookings, safe cancel, delete guard |
 | 10 | Frontend Auth UI (Red) | `frontend/src/tests/auth.test.tsx` | `npm test` (in `frontend/`) | Failed (expected) | Confirmed test fails before AuthContext & pages exist |
 | 11 | Frontend Auth UI (Green + Refactor) | `frontend/src/tests/auth.test.tsx` | `npm test` (in `frontend/`) | **2 passed** | Login validation/error display, registration form submission |
+| 12 | Frontend Events & Booking UI (Red) | `frontend/src/tests/events.test.tsx` | `npm test` (in `frontend/`) | Failed (expected) | Confirmed test fails before EventsPage & API services exist |
+| 13 | Frontend Events & Booking UI (Green + Fix) | `frontend/src/tests/events.test.tsx` | `npm test` (in `frontend/`) | **2 passed** (4 total) | INR display, sold-out button disabled, search filters, ticket input fix |
