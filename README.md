@@ -167,6 +167,13 @@ Screenshots of the running application and test results are stored in [docs/scre
 - ![Screenshot 17](docs/screenshots/Screenshot%20(17).png)
 - ![Screenshot 18](docs/screenshots/Screenshot%20(18).png)
 - ![Screenshot 19](docs/screenshots/Screenshot%20(19).png)
+- ![Screenshot 20](docs/screenshots/Screenshot%20(20).png)
+- ![Screenshot 21](docs/screenshots/Screenshot%20(21).png)
+- ![Screenshot 22](docs/screenshots/Screenshot%20(22).png)
+- ![Screenshot 23](docs/screenshots/Screenshot%20(23).png)
+- ![Screenshot 24](docs/screenshots/Screenshot%20(24).png)
+- ![Screenshot 25](docs/screenshots/Screenshot%20(25).png)
+- ![Screenshot 26](docs/screenshots/Screenshot%20(26).png)
 
 ## My AI Usage
 
