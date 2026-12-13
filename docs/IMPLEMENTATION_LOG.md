@@ -174,3 +174,24 @@ This document explains in plain language why we built each part, what happened w
   - Moved initial data fetching directly into async `useEffect` callbacks with cleanup flags.
 - **Result after improvement:**
   `npm run lint` passed with **0 errors**, all **6 frontend tests** passed, `vite build` succeeded, and all **31 backend tests** + `tsc` build passed.
+
+---
+
+## Design Discussion: Admin Event Cancellation & Refund Queue Idea
+
+- **Idea proposed:**
+  If an admin cancels an event in an emergency, use a **queue** data structure to hold affected bookings and process refunds one by one (pop and refund).
+- **Engineering evaluation & trade-off:**
+  1. **Why an in-memory queue is unsafe:** A plain array/queue in Node.js memory loses all pending refunds if the server restarts or crashes.
+  2. **Right production pattern:** Use a **persistent database-backed queue** (e.g., a MongoDB `refund_jobs` collection written inside the same transaction that cancels the event and its bookings), then process `PENDING` jobs in FIFO order with atomic updates.
+  3. **Decision & Result:** Because payment/refund processing is outside the assessment PDF's required scope and we prioritized core transactional booking/cancellation, frontend UI, tests, and CI before the deadline, we kept the deletion guard (`409 Conflict` when confirmed bookings exist) as our safe default and documented this persistent queue design for future extension.
+
+---
+
+## MongoDB Atlas DNS SRV Fix (`server.ts` & `seed.ts`)
+
+- **Why we added this:**
+  On Windows networks where the local router DNS refuses `SRV` lookups (`querySrv ECONNREFUSED`), `mongodb+srv://` connections fail before reaching Atlas.
+- **What we changed:**
+  Added `dns.setServers(['8.8.8.8', '1.1.1.1'])` at startup in `backend/src/server.ts` and `backend/src/scripts/seed.ts`.
+- **Result:** `npm run seed` and `npm run dev` connect cleanly to MongoDB Atlas, and `npm run build` compiles with 0 errors.

@@ -148,10 +148,25 @@ See [docs/TEST_REPORT.md](docs/TEST_REPORT.md) and [docs/IMPLEMENTATION_LOG.md](
 
 ## Screenshots
 
-> Add screenshots of the running application here before final submission:
-> - `docs/screenshots/events.png` — Upcoming Events & Search
-> - `docs/screenshots/my-bookings.png` — My Bookings & Cancellation
-> - `docs/screenshots/admin.png` — Admin Event Management
+Screenshots of the running application and test results are stored in [docs/screenshots/](docs/screenshots/):
+
+- ![Screenshot 3](docs/screenshots/Screenshot%20(3).png)
+- ![Screenshot 4](docs/screenshots/Screenshot%20(4).png)
+- ![Screenshot 5](docs/screenshots/Screenshot%20(5).png)
+- ![Screenshot 6](docs/screenshots/Screenshot%20(6).png)
+- ![Screenshot 7](docs/screenshots/Screenshot%20(7).png)
+- ![Screenshot 8](docs/screenshots/Screenshot%20(8).png)
+- ![Screenshot 9](docs/screenshots/Screenshot%20(9).png)
+- ![Screenshot 10](docs/screenshots/Screenshot%20(10).png)
+- ![Screenshot 11](docs/screenshots/Screenshot%20(11).png)
+- ![Screenshot 12](docs/screenshots/Screenshot%20(12).png)
+- ![Screenshot 13](docs/screenshots/Screenshot%20(13).png)
+- ![Screenshot 14](docs/screenshots/Screenshot%20(14).png)
+- ![Screenshot 15](docs/screenshots/Screenshot%20(15).png)
+- ![Screenshot 16](docs/screenshots/Screenshot%20(16).png)
+- ![Screenshot 17](docs/screenshots/Screenshot%20(17).png)
+- ![Screenshot 18](docs/screenshots/Screenshot%20(18).png)
+- ![Screenshot 19](docs/screenshots/Screenshot%20(19).png)
 
 ## My AI Usage
 

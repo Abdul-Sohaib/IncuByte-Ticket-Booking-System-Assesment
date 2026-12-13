@@ -1,6 +1,8 @@
 import { createApp } from './app';
 import { connectDatabase } from './config/database';
 import { getEnv } from './config/env';
+import dns from 'node:dns';
+dns.setServers(['8.8.8.8', '1.1.1.1']);
 
 async function startServer(): Promise<void> {
   const env = getEnv();

@@ -3,6 +3,8 @@ import { connectDatabase, disconnectDatabase } from '../config/database';
 import { getEnv } from '../config/env';
 import { User } from '../modules/auth/user.model';
 import { Event } from '../modules/events/event.model';
+import dns from 'node:dns';
+dns.setServers(['8.8.8.8', '1.1.1.1']);
 
 async function seed(): Promise<void> {
   const env = getEnv();
